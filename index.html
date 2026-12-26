@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tap Radio</title>
+<meta name="description" content="One-tap presets for an RTL-SDR dongle">
+<meta name="theme-color" content="#20282b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--case:#20282b;--case2:#2b3539;--line:#3d494e;--key:#e9e6dc;--key-lo:#bdb9ab;--ink:#1b2123;--ink2:#565c59;--lcd:#b7c59f;--lcd2:#a3b28a;--lcdink:#1a2416;--lcdfade:#4c5b40;--hot:#d8431f;--hot-lo:#96290f;--text:#e9e6dc;--muted:#a5b0b2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--case)}
+body{margin:0;color:var(--text);background:var(--case);font:16px/1.4 "Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-stretch:condensed;min-height:100dvh;overscroll-behavior-y:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #f3b63f;outline-offset:2px}
+.app{max-width:1080px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:2;background:var(--case);padding:4px 0 10px}
+.lcd{background:var(--lcd);color:var(--lcdink);border-radius:10px;padding:10px 14px 8px;box-shadow:inset 0 2px 6px #0006}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#name{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#status{font-size:14px;white-space:nowrap}
+.tune{display:flex;align-items:center;gap:6px;margin:0 -6px}
+.tune button{background:none;border:0;border-radius:8px;min-height:48px;padding:0 6px}
+.step{width:48px;font-size:24px;flex:none}
+#freq{flex:1;min-width:0;font-size:clamp(30px,min(11vw,46px),46px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+#freq.long{font-size:clamp(25px,8.6vw,34px)}
+#freq small{font-size:.36em;font-weight:500;letter-spacing:0;margin-left:.25em}
+.meter{height:12px;background:var(--lcd2);border-radius:3px;position:relative;margin:4px 0 6px}
+#bar{height:100%;width:0;background:var(--lcdink);border-radius:3px}
+#sqmark{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--hot);border-radius:2px}
+#fall{display:block;width:100%;height:76px;border-radius:4px;background:#111814;touch-action:manipulation;cursor:crosshair}
+.ctl{display:grid;grid-template-columns:1.5fr 1fr auto;gap:8px;margin-top:10px}
+.btn{min-height:50px;border-radius:9px;border:1px solid var(--line);background:var(--case2);font-weight:600;padding:0 14px}
+.btn.go{background:var(--hot);border-color:var(--hot);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn[aria-pressed=true]{background:var(--lcd);color:var(--lcdink);border-color:var(--lcd)}
+.sl{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.sl label{font-size:14px;color:var(--muted);display:block}
+input[type=range]{width:100%;accent-color:var(--lcd);height:28px;margin:0;display:block}
+#msg{background:#fbe3b4;color:#3b2a06;border-radius:9px;padding:10px 14px;margin:0 0 10px;font-size:16px}
+#msg button{background:none;border:0;text-decoration:underline;font-weight:700;padding:0;min-height:44px;margin-right:auto}
+#msg{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;min-height:52px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin:0 -12px 12px;padding:0 12px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:0 12px;min-height:46px;color:var(--muted);font-weight:600;white-space:nowrap}
+.tabs [aria-selected=true]{color:var(--text);border-color:var(--hot)}
+.tabs :focus-visible{outline-offset:-3px}
+#keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px 10px}
+.key{background:var(--key);color:var(--ink);border:0;border-radius:9px;box-shadow:0 4px 0 var(--key-lo);text-align:left;padding:10px 12px 9px;min-height:88px;display:flex;flex-direction:column;gap:1px;margin-bottom:4px}
+.key b{font-size:18px;line-height:1.15}
+.key .f{font-variant-numeric:tabular-nums;font-size:16px;margin-top:auto}
+.key .n{font-size:14px;color:var(--ink2);line-height:1.2}
+.key:active,.key[aria-pressed=true]{transform:translateY(3px);box-shadow:0 1px 0 var(--key-lo)}
+.key[aria-pressed=true]{background:var(--hot);color:#fff;box-shadow:0 1px 0 var(--hot-lo)}
+.key[aria-pressed=true] .n{color:#fff}
+.key.add{background:none;color:var(--text);box-shadow:none;border:2px dashed var(--line);justify-content:center;align-items:center;font-weight:600}
+.editing .key:not(.add){outline:2px dashed #f3b63f;outline-offset:2px}
+.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+dialog{background:var(--case2);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(440px,calc(100vw - 24px));max-height:88dvh;overflow:auto}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 12px;font-size:21px}
+dialog h3{font-size:16px;margin:20px 0 6px}
+.fld{display:block;margin-bottom:12px;font-size:15px;color:var(--muted)}
+.fld input:not([type=range]):not([type=checkbox]),.fld select{display:block;width:100%;min-height:48px;margin-top:4px;border-radius:8px;border:1px solid var(--line);background:var(--case);color:var(--text);padding:0 12px;font-size:17px}
+.fld.chk{display:flex;margin-bottom:4px;gap:12px;align-items:center;min-height:48px;color:var(--text)}
+.chk input{width:22px;height:22px;accent-color:var(--hot);flex:none}
+.hint{font-size:14px;color:var(--muted);margin:2px 0 10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.acts .btn{flex:1}
+a{color:var(--lcd)}
+@media (max-width:359px){.step{width:36px}#freq{font-size:32px}#freq.long{font-size:23px}}
+@media (min-width:820px){.top{position:static}.app{display:grid;grid-template-columns:380px 1fr;gap:0 24px;align-items:start}#fall{height:180px}.left{position:sticky;top:10px}.tabs{margin-left:0;margin-right:0;padding:0;flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){.key:active,.key[aria-pressed=true]{transform:none}}
+</style>
+</head>
+<body>
+<main class="app">
+ <div class="left top">
+  <section class="lcd" aria-label="Radio display">
+   <div class="row"><div id="name"></div><div id="status" role="status"></div></div>
+   <div class="tune">
+    <button class="step" id="down" aria-label="Tune down one step">◀</button>
+    <button id="freq" aria-label="Enter a frequency"></button>
+    <button class="step" id="up" aria-label="Tune up one step">▶</button>
+   </div>
+   <div class="meter" role="img" aria-label="Signal strength"><div id="bar"></div><div id="sqmark"></div></div>
+   <canvas id="fall" width="400" height="90" role="img" aria-label="Waterfall. Tap a signal to tune to it."></canvas>
+  </section>
+  <div class="ctl">
+   <button class="btn go" id="power">Connect dongle</button>
+   <button class="btn" id="scan">Scan</button>
+   <button class="btn" id="settings">Settings</button>
+  </div>
+  <div class="sl">
+   <label>Volume<input type="range" id="vol" min="0" max="100"></label>
+   <label id="sqlab">Squelch <span id="sqv"></span><input type="range" id="sq" min="0" max="30" step="1"></label>
+  </div>
+ </div>
+ <div class="right">
+  <div id="msg" role="alert" hidden><span id="msgt"></span><button id="msgb" hidden></button></div>
+  <div class="tabs" role="tablist" id="tabs" aria-label="Preset groups"></div>
+  <div id="keys" role="tabpanel"></div>
+  <div class="foot">
+   <button class="btn" id="edit" aria-pressed="false">Edit presets</button>
+   <button class="btn" id="save">Save this frequency</button>
+  </div>
+ </div>
+</main>
+
+<dialog id="dform" aria-labelledby="dft"><form method="dialog">
+ <h2 id="dft"></h2>
+ <label class="fld" id="fn">Name<input id="inName" maxlength="30" autocomplete="off"></label>
+ <label class="fld">Frequency in MHz<input id="inFreq" inputmode="decimal" autocomplete="off"></label>
+ <label class="fld">Mode<select id="inMode"><option value="AM">AM (aircraft, shortwave)</option><option value="NBFM">Narrow FM (walkie-talkies, ham)</option><option value="WBFM">Wide FM (radio stations)</option><option value="USB">USB</option><option value="LSB">LSB</option><option value="CW">CW (Morse)</option></select></label>
+ <label class="fld" id="fbw">Bandwidth in Hz<input id="inBw" inputmode="numeric" autocomplete="off"></label>
+ <label class="fld" id="fg">Group<select id="inGroup"></select></label>
+ <label class="fld chk" id="fs"><input type="checkbox" id="inSkip"><span>Skip when scanning</span></label>
+ <p id="ferr" role="alert" hidden style="color:#ffc4b3;margin:0"></p>
+ <div class="acts"><button type="button" class="btn" id="fdel">Delete</button><button type="button" class="btn" data-close>Cancel</button><button class="btn go" id="fok">Save</button></div>
+</form></dialog>
+
+<dialog id="dset" aria-labelledby="dst">
+ <h2 id="dst">Settings</h2>
+ <label class="fld chk"><input type="checkbox" id="autoGain"><span>Automatic gain</span></label>
+ <label class="fld" id="gl">Gain: <span id="gv"></span> dB<input type="range" id="gain" min="0" max="49" step="1"></label>
+ <label class="fld chk"><input type="checkbox" id="stereo"><span>Stereo on FM radio</span></label>
+ <label class="fld chk"><input type="checkbox" id="bias"><span>Bias-T power to the antenna</span></label>
+ <p class="hint">Bias-T sends 4.5 V up the cable. Leave it off unless you use an amplifier that needs it.</p>
+ <label class="fld">Frequency correction in ppm<input id="ppm" inputmode="numeric"></label>
+ <h3>Presets</h3>
+ <div class="acts" style="margin-top:0"><button class="btn" id="exp">Back up</button><button class="btn" id="exps">Export for SDR++</button><button class="btn" id="imp">Import</button></div>
+ <p class="hint">Import reads a backup or an SDR++ bookmark file.</p>
+ <input type="file" id="file" accept=".json,application/json" hidden>
+ <div class="acts" style="margin-top:0"><button class="btn" id="reset">Restore original presets</button><button class="btn" id="demo">Try demo signals</button></div>
+ <h3>Offline</h3>
+ <p class="hint" id="offl">Not saved for offline use at this address.</p>
+ <h3>About</h3>
+ <p class="hint">Only listen to what the law where you are allows. Built on <a href="https://github.com/jtarrio/webrtlsdr" target="_blank" rel="noopener">Web RTL-SDR</a> and <a href="https://github.com/jtarrio/signals" target="_blank" rel="noopener">Signals</a> by Jacobo Tarrio, Apache License 2.0.</p>
+ <div class="acts"><button class="btn go" data-close>Done</button></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
