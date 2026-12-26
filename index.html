@@ -38,7 +38,7 @@ button{cursor:pointer;touch-action:manipulation}
 .btn.go{background:var(--hot);border-color:var(--hot);color:#fff}
 .btn:disabled{opacity:.45;cursor:default}
 .btn[aria-pressed=true]{background:var(--lcd);color:var(--lcdink);border-color:var(--lcd)}
-.sl{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.sl:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
 .sl label{font-size:14px;color:var(--muted);display:block}
 input[type=range]{width:100%;accent-color:var(--lcd);height:28px;margin:0;display:block}
 #msg{background:#fbe3b4;color:#3b2a06;border-radius:9px;padding:10px 14px;margin:0 0 10px;font-size:16px}
@@ -96,56 +96,89 @@ a{color:var(--lcd)}
 .credit{font-size:13px!important}
 @media (min-width:820px){.top{padding-top:0}}
 @media (max-width:359px){.ctl{grid-template-columns:1fr 1fr}.ctl .btn{min-height:44px}#nav button{font-size:13px}}
+.icons{display:flex;margin:-6px -8px -6px 0;flex:none}.icons button{width:44px;height:44px;background:none;border:0;color:var(--lcdink);display:grid;place-items:center;border-radius:8px}
+#star[aria-pressed=true] svg{fill:var(--hot);stroke:var(--hot)}
+.row.sub{gap:12px}#rds{flex:1;min-width:0}
+#fallbox{position:relative}#fall{height:132px;touch-action:none;cursor:grab}
+.fbtns{position:absolute;right:4px;bottom:4px;display:flex;gap:4px}.fbtns button{width:44px;height:44px;border:0;border-radius:8px;background:#111814b0;color:#e9e6dc;font-size:24px;line-height:1;display:grid;place-items:center}
+.fulltop{display:none}
+#fallbox.full{position:fixed;inset:0;z-index:20;background:#111814;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#fallbox.full #fall{height:100%;border-radius:0}#fallbox.full .fulltop{display:flex;position:absolute;left:12px;right:12px;top:30px;justify-content:space-between;align-items:start;pointer-events:none;color:#e9e6dc;font-size:20px;text-shadow:0 1px 3px #000}
+#fallbox.full .fulltop button{pointer-events:auto;min-height:44px}#fallbox.full .fbtns{right:12px;bottom:12px;gap:8px}#fallbox.full #full{display:none}#fallbox.full #fin,#fallbox.full #fout{width:52px;height:52px}
+#ffreq{font-variant-numeric:tabular-nums}
+.sl{margin-top:10px}
+#favs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 6px;padding:2px 12px 8px}
+#favs button{flex:none;min-height:46px;border-radius:23px;border:1px solid var(--line);background:var(--case2);padding:0 16px;font-weight:600;white-space:nowrap}
+#favs button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:10px}.seg button{flex:1;min-height:46px;background:none;border:0;font-weight:600;color:var(--muted)}.seg button+button{border-left:1px solid var(--line)}.seg [aria-pressed=true]{background:var(--lcd);color:var(--lcdink)}.seg :focus-visible{outline-offset:-3px}
+#guide ol{list-style:none;margin:0;padding:0}#guide li{border-top:1px solid var(--line);padding:14px 0}#guide li b{font-size:18px}#guide li p{margin:4px 0 10px;color:var(--muted)}#guide li.done b::before{content:"✓ ";color:var(--lcd)}
+.around{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:22px;background:var(--case2)}.around h1{margin-top:0}
+.prog{height:8px;background:var(--case);border-radius:4px;overflow:hidden;margin:0 0 12px}.prog i{display:block;height:100%;width:0;background:var(--lcd)}
+.find{width:100%;min-height:48px;border-radius:9px;border:1px solid var(--line);background:var(--case);color:var(--text);padding:0 14px;font-size:17px;margin-bottom:6px}
+html[data-night]{--case:#0b0403;--case2:#180806;--line:#4a1a12;--key:#2a0f0a;--key-lo:#140604;--ink:#ff7a5e;--ink2:#c4553f;--lcd:#2a0d08;--lcd2:#3d140d;--lcdink:#ff6a4c;--hot:#8f2410;--hot-lo:#4d1206;--text:#ff7a5e;--muted:#b8513d}
+html[data-night] .key[aria-pressed=true],html[data-night] .key[aria-pressed=true] .n,html[data-night] .btn.go,html[data-night] #favs [aria-pressed=true]{color:#ffd9cf}html[data-night] #msg{background:#3d140d;color:#ff9a84}html[data-night] #map{filter:sepia(1) hue-rotate(-40deg) saturate(3) brightness(.6)}html[data-night] .fbtns button{color:#ff7a5e;background:#0b0403c0}
+@media (min-width:820px){#fall{height:260px}#favs{margin:0 0 6px;padding:2px 0 8px;flex-wrap:wrap}}
+#faq h2{font-size:18px;margin:22px 0 4px}#faq details{border-top:1px solid var(--line)}#faq summary{min-height:50px;padding:13px 0;font-weight:600;font-size:17px;cursor:pointer}#faq details p{color:var(--text);font-size:16px;line-height:1.5;max-width:62ch;padding-bottom:6px}
 </style>
 </head>
 <body>
 <main class="app" id="v-radio">
  <div class="left top">
   <section class="lcd" aria-label="Radio display">
-   <div class="row"><div id="name"></div><div id="status" role="status"></div></div>
-   <div id="rds"></div>
+   <div class="row"><div id="name"></div><div class="icons"><button id="star" aria-label="Add to favourites" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z"/></svg></button><button id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div></div>
+   <div class="row sub"><div id="rds"></div><div id="status" role="status"></div></div>
    <div class="tune">
     <button class="step" id="down" aria-label="Tune down one step">◀</button>
     <button id="freq" aria-label="Enter a frequency"></button>
     <button class="step" id="up" aria-label="Tune up one step">▶</button>
    </div>
    <div class="meter" role="img" aria-label="Signal strength"><div id="bar"></div><div id="sqmark"></div></div>
-   <canvas id="fall" width="400" height="90" role="img" aria-label="Waterfall. Tap a signal to tune to it."></canvas>
+   <div id="fallbox"><canvas id="fall" role="img" aria-label="Spectrum. Tap a signal to hear it, drag to tune, pinch to zoom."></canvas>
+    <div class="fulltop"><div><b id="fname"></b> <span id="ffreq"></span></div><button class="btn" id="fullx">Close</button></div>
+    <div class="fbtns"><button id="fin" aria-label="Zoom in">+</button><button id="fout" aria-label="Zoom out">−</button><button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
   </section>
   <div class="ctl">
    <button class="btn go" id="power">Connect dongle</button>
    <button class="btn" id="scan">Scan</button>
    <button class="btn" id="rec" aria-pressed="false">Rec</button>
-   <button class="btn" id="settings">Settings</button>
+   <button class="btn" id="sound" aria-expanded="false">Sound</button>
   </div>
-  <div class="sl">
+  <div class="sl" id="drawer" hidden>
    <label>Volume<input type="range" id="vol" min="0" max="100"></label>
    <label id="sqlab"><span>Squelch</span> <span id="sqv"></span><input type="range" id="sq" min="0" max="30" step="1"></label>
   </div>
  </div>
  <div class="right">
   <div id="msg" role="alert" hidden><span id="msgt"></span><button id="msgb" hidden></button></div>
+  <div id="favs" role="group" aria-label="Favourites" hidden></div>
   <div class="tabs" role="tablist" id="tabs" aria-label="Preset groups"></div>
   <div id="keys" role="tabpanel"></div>
   <div class="foot">
    <button class="btn" id="edit" aria-pressed="false">Edit presets</button>
    <button class="btn" id="save">Save this frequency</button>
+   <button class="btn" id="help">Help</button>
+   <button class="btn" id="gshare" hidden>Share this group</button>
+   <button class="btn" id="gdel" hidden>Delete this group</button>
   </div>
  </div>
 </main>
 
 <section class="view" id="v-search" hidden>
  <button class="mini" data-now></button>
+ <div class="around"><h1>What's around me?</h1><p id="aInfo" role="status">Scans the main bands for about a minute and builds a preset group from everything it hears where you are now.</p><div class="prog" id="aProg" hidden><i></i></div><div class="bar" style="margin:0"><button class="btn go" id="aGo">Look around</button></div></div>
  <h1>Search a range for active frequencies</h1>
  <div class="bar"><label class="fld">From, MHz<input id="sFrom" inputmode="decimal"></label><label class="fld">To, MHz<input id="sTo" inputmode="decimal"></label><button class="btn go" id="sGo">Start search</button></div>
  <p id="sInfo" role="status">Signals show up here as they are heard. One that never stops is often interference.</p>
  <ul class="list" id="sList"></ul>
 </section>
 <section class="view" id="v-radar" hidden>
+ <div class="seg" id="mSeg" role="group" aria-label="What to show"><button data-m="adsb">Aircraft</button><button data-m="ais">Ships</button><button data-m="aprs">Ham radio</button></div>
  <div class="mapwrap"><canvas id="map" role="img" aria-label="Aircraft map"></canvas><div class="zoom"><button class="btn" id="zin" aria-label="Closer">+</button><button class="btn" id="zout" aria-label="Farther">−</button></div></div>
  <p class="credit" id="credit">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p>
- <div class="bar"><button class="btn go" id="rGo">Start radar</button><button class="btn" id="rLoc">Use my location</button><button class="btn" id="rMap" aria-pressed="true">Map</button></div>
- <p id="rInfo" role="status">The radar shows aircraft that broadcast their position. You can't listen at the same time.</p>
+ <div class="bar"><button class="btn go" id="rGo">Start</button><button class="btn" id="rLoc">Use my location</button><button class="btn" id="rMap" aria-pressed="true">Map</button></div>
+ <p id="rInfo" role="status"></p>
+ <label class="fld">Alert me for these names or codes, separated by commas<input id="rWatch" autocomplete="off" placeholder="OM, RYR, 505A1B"></label>
+ <label class="fld">Alert me when something comes closer than<select id="rNear"><option value="0">Off</option><option value="2">2 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="25">25 km</option></select></label>
  <ul class="list" id="rList"></ul>
 </section>
 <section class="view" id="v-sensors" hidden>
@@ -160,10 +193,22 @@ a{color:var(--lcd)}
  <h1>Log</h1>
  <p>Every transmission heard is listed here. Turn on recording to keep the sound too.</p>
  <div class="bar"><button class="btn" id="lRec" aria-pressed="false">Record sound</button><button class="btn" id="lAll">Play all</button><button class="btn" id="lDel">Delete all</button></div>
+ <input class="find" id="lFind" type="search" aria-label="Search the log" placeholder="Search the log">
  <ul class="list" id="lList"></ul>
  <p class="hint" id="lHint">The oldest recordings are deleted after 1000 entries.</p>
 </section>
-<nav id="nav"><button data-v="radio">Presets</button><button data-v="search">Search</button><button data-v="radar">Radar</button><button data-v="sensors">Sensors</button><button data-v="log">Log</button></nav>
+<dialog id="guide" aria-labelledby="gt">
+ <h2 id="gt">Let's get you listening</h2>
+ <ol><li id="g1"><b>Plug in</b><p>Screw the antenna onto the dongle and plug it into the phone with a USB-C OTG adapter. Stand near a window.</p></li>
+ <li id="g2"><b>Connect</b><p id="g2t">Choose the dongle when the phone asks.</p><button class="btn go" id="gCon">Connect dongle</button></li>
+ <li id="g3"><b>Hear something</b><p id="g3t">This finds the strongest FM station and plays it. If it sounds good, everything works.</p><button class="btn" id="gFind">Find a station</button></li></ol>
+ <div class="acts"><button class="btn" id="gDemo">No dongle yet, show a demo</button><button class="btn go" data-close id="gEnd">Close</button></div>
+</dialog>
+<dialog id="dadd" aria-labelledby="dat"><h2 id="dat">Add these presets?</h2><p id="datx"></p><ul class="list" id="dal"></ul><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn go" id="dago">Add</button></div></dialog>
+<section class="view" id="v-help" hidden>
+ <h1>Help</h1><p>What each part of the app does.</p><div id="faq"></div>
+</section>
+<nav id="nav"><button data-v="radio">Presets</button><button data-v="search">Search</button><button data-v="radar">Map</button><button data-v="sensors">Sensors</button><button data-v="log">Log</button></nav>
 
 <dialog id="dform" aria-labelledby="dft"><form method="dialog">
  <h2 id="dft"></h2>
@@ -173,6 +218,7 @@ a{color:var(--lcd)}
  <label class="fld" id="fbw">Bandwidth in Hz<input id="inBw" inputmode="numeric" autocomplete="off"></label>
  <label class="fld" id="fg">Group<select id="inGroup"></select></label>
  <label class="fld chk" id="fpr"><input type="checkbox" id="inPrio"><span>Priority when scanning</span></label>
+ <label class="fld chk" id="fal"><input type="checkbox" id="inAlert"><span>Alert me when heard</span></label>
  <label class="fld chk" id="fs"><input type="checkbox" id="inSkip"><span>Skip when scanning</span></label>
  <p id="ferr" role="alert" hidden style="color:#ffc4b3;margin:0"></p>
  <div class="acts"><button type="button" class="btn" id="fdel">Delete</button><button type="button" class="btn" data-close>Cancel</button><button class="btn go" id="fok">Save</button></div>
@@ -181,6 +227,7 @@ a{color:var(--lcd)}
 <dialog id="dset" aria-labelledby="dst">
  <h2 id="dst">Settings</h2>
  <label class="fld">Language<select id="lang"><option value="en">English</option><option value="sk">Slovenčina</option></select></label>
+ <label class="fld">Colours<select id="theme"><option value="day">Normal</option><option value="night">Night, dim red</option></select></label>
  <label class="fld">Voice cleanup<select id="clean"><option value="0">Off</option><option value="1">Light</option><option value="2">Strong</option></select></label>
  <label class="fld"><span>Wait for a reply when scanning:</span> <span id="hv"></span> s<input type="range" id="hold" min="1" max="10" step="1"></label>
  <label class="fld">Sleep timer<select id="sleep"><option value="0">Off</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option></select></label>
@@ -190,11 +237,14 @@ a{color:var(--lcd)}
  <label class="fld chk"><input type="checkbox" id="bias"><span>Bias-T power to the antenna</span></label>
  <p class="hint">Bias-T sends 4.5 V up the cable. Leave it off unless you use an amplifier that needs it.</p>
  <label class="fld">Frequency correction in ppm<input id="ppm" inputmode="numeric"></label>
+ <h3>Ready-made groups</h3>
+ <div class="acts" style="margin-top:0" id="packs"></div>
+ <p class="hint">Adds the airport channels of another city.</p>
  <h3>Presets</h3>
  <div class="acts" style="margin-top:0"><button class="btn" id="exp">Back up</button><button class="btn" id="exps">Export for SDR++</button><button class="btn" id="imp">Import</button></div>
  <p class="hint">Import reads a backup or an SDR++ bookmark file.</p>
  <input type="file" id="file" accept=".json,application/json" hidden>
- <div class="acts" style="margin-top:0"><button class="btn" id="reset">Restore original presets</button><button class="btn" id="demo">Try demo signals</button></div>
+ <div class="acts" style="margin-top:0"><button class="btn" id="reset">Restore original presets</button><button class="btn" id="demo">Try demo signals</button><button class="btn" id="showguide">Show the guide</button><button class="btn" id="help2">Help</button></div>
  <h3>Offline</h3>
  <p class="hint" id="offl">Not saved for offline use at this address.</p>
  <h3>About</h3>
